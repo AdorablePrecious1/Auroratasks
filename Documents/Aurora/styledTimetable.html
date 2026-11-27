@@ -1,0 +1,610 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Whole School Master Timetable</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #222;
+            margin: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            color: #17365d;
+            margin-bottom: 8px;
+        }
+
+        .school-info {
+            color: #555;
+        }
+
+        .schedule {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        .schedule h2 {
+            text-align: center;
+            color: #17365d;
+        }
+
+        .schedule table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .schedule th,
+        .schedule td {
+            border: 1px solid #aaa;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .schedule th {
+            background: #17365d;
+            color: white;
+        }
+
+        .table-container {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+
+        .table-container h2 {
+            text-align: center;
+            color: #17365d;
+        }
+
+        #masterTable {
+            border-collapse: collapse;
+            width: 100%;
+            min-width: 1500px;
+            background: white;
+        }
+
+        #masterTable th,
+        #masterTable td {
+            border: 1px solid #999;
+            padding: 10px 8px;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        #masterTable thead th {
+            background: #17365d;
+            color: white;
+        }
+
+        #masterTable .class-heading {
+            background: #245b86;
+        }
+
+        .joint {
+            background: #d9ead3;
+            color: #205522;
+            font-weight: bold;
+        }
+
+        .break-row {
+            background: #fff2cc;
+            font-weight: bold;
+            color: #795900;
+        }
+
+        .meal-row {
+            background: #fce4d6;
+            font-weight: bold;
+            color: #843c0c;
+        }
+
+        .day-cell {
+            background: #e2eaf3;
+            font-weight: bold;
+        }
+
+        .time-cell {
+            white-space: nowrap;
+        }
+
+        .legend {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .legend span {
+            display: inline-block;
+            padding: 8px 12px;
+            margin: 5px;
+            border-radius: 4px;
+        }
+
+        .joint-key {
+            background: #d9ead3;
+        }
+
+        .break-key {
+            background: #fff2cc;
+        }
+
+        button {
+            display: block;
+            margin: 20px auto;
+            padding: 12px 25px;
+            background: #17365d;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #245b86;
+        }
+
+        @media print {
+            body {
+                margin: 5px;
+                background: white;
+            }
+
+            .table-container {
+                overflow: visible;
+                padding: 0;
+            }
+
+            #masterTable {
+                min-width: 0;
+                width: 100%;
+            }
+
+            #masterTable th,
+            #masterTable td {
+                padding: 4px 2px;
+                font-size: 7px;
+            }
+
+            button {
+                display: none;
+            }
+
+            @page {
+                size: landscape;
+                margin: 8mm;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>SECONDARY SCHOOL</h1>
+    <h2>MASTER WEEKLY TIMETABLE</h2>
+    <p class="school-info">
+        Monday – Friday | Six Classes | Twelve Arms
+    </p>
+</header>
+
+<!-- GENERAL SCHOOL SCHEDULE -->
+
+<div class="schedule">
+
+    <h2>GENERAL SCHOOL SCHEDULE</h2>
+
+    <table>
+        <tr>
+            <th>Activity</th>
+            <th>Monday – Thursday</th>
+            <th>Friday</th>
+        </tr>
+
+        <tr>
+            <td>Arrival</td>
+            <td>7:30 – 7:45 am</td>
+            <td>7:30 – 7:45 am</td>
+        </tr>
+
+        <tr>
+            <td>Breakfast</td>
+            <td>7:45 – 8:00 am</td>
+            <td>7:45 – 8:00 am</td>
+        </tr>
+
+        <tr>
+            <td>Period Duration</td>
+            <td>1 Hour</td>
+            <td>40 Minutes</td>
+        </tr>
+
+        <tr>
+            <td>Break</td>
+            <td>11:00 – 11:20 am</td>
+            <td>10:40 – 11:00 am</td>
+        </tr>
+
+        <tr>
+            <td>Lunch</td>
+            <td>1:20 – 2:00 pm</td>
+            <td>1:40 – 2:10 pm</td>
+        </tr>
+
+        <tr>
+            <td>Closing Time</td>
+            <td>5:00 pm</td>
+            <td>2:10 pm</td>
+        </tr>
+    </table>
+
+</div>
+
+
+<!-- ONE MASTER TIMETABLE -->
+
+<div class="table-container">
+
+    <h2>WHOLE SCHOOL TIMETABLE</h2>
+
+    <table id="masterTable">
+
+        <thead>
+            <tr>
+                <th rowspan="2">DAY</th>
+                <th rowspan="2">TIME</th>
+                <th rowspan="2">PERIOD</th>
+
+                <th class="class-heading" colspan="2">JSS 1</th>
+                <th class="class-heading" colspan="2">JSS 2</th>
+                <th class="class-heading" colspan="2">JSS 3</th>
+                <th class="class-heading" colspan="2">SS 1</th>
+                <th class="class-heading" colspan="2">SS 2</th>
+                <th class="class-heading" colspan="2">SS 3</th>
+            </tr>
+
+            <tr>
+                <th>A</th>
+                <th>B</th>
+                <th>A</th>
+                <th>B</th>
+                <th>A</th>
+                <th>B</th>
+                <th>A</th>
+                <th>B</th>
+                <th>A</th>
+                <th>B</th>
+                <th>A</th>
+                <th>B</th>
+            </tr>
+        </thead>
+
+        <tbody id="tableBody">
+        </tbody>
+
+    </table>
+
+</div>
+
+
+<div class="legend">
+    <span class="joint-key">Joint Mathematics / English</span>
+    <span class="break-key">Break</span>
+    <span class="meal-row">Lunch</span>
+</div>
+
+<button onclick="window.print()">Print Timetable</button>
+
+
+<script>
+
+// SIX CLASSES AND THEIR SUBJECTS
+
+const classes = [
+    {
+        name: "JSS 1",
+        subjects: [
+            "Basic Science",
+            "Social Studies",
+            "Civic Education",
+            "Computer Studies",
+            "Agricultural Science",
+            "CRS",
+            "Home Economics",
+            "Physical Education"
+        ]
+    },
+
+    {
+        name: "JSS 2",
+        subjects: [
+            "Basic Technology",
+            "Social Studies",
+            "Civic Education",
+            "Computer Studies",
+            "Agricultural Science",
+            "CRS",
+            "Business Studies",
+            "Home Economics"
+        ]
+    },
+
+    {
+        name: "JSS 3",
+        subjects: [
+            "Basic Science",
+            "Basic Technology",
+            "Civic Education",
+            "Computer Studies",
+            "Agricultural Science",
+            "CRS",
+            "Business Studies",
+            "Home Economics"
+        ]
+    },
+
+    {
+        name: "SS 1",
+        subjects: [
+            "Biology",
+            "Physics",
+            "Chemistry",
+            "Economics",
+            "Government",
+            "Literature",
+            "Commerce",
+            "Geography"
+        ]
+    },
+
+    {
+        name: "SS 2",
+        subjects: [
+            "Biology",
+            "Physics",
+            "Chemistry",
+            "Economics",
+            "Government",
+            "Literature",
+            "Commerce",
+            "Geography"
+        ]
+    },
+
+    {
+        name: "SS 3",
+        subjects: [
+            "Biology",
+            "Physics",
+            "Chemistry",
+            "Economics",
+            "Government",
+            "Literature",
+            "Commerce",
+            "Geography"
+        ]
+    }
+];
+
+
+// DAYS OF THE WEEK
+
+const days = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday"
+];
+
+
+// PERIOD TIMES
+
+const weekdayTimes = [
+    "8:00 - 9:00",
+    "9:00 - 10:00",
+    "10:00 - 11:00",
+    "11:20 - 12:20",
+    "12:20 - 1:20",
+    "2:00 - 3:00",
+    "3:00 - 4:00",
+    "4:00 - 5:00"
+];
+
+const fridayTimes = [
+    "8:00 - 8:40",
+    "8:40 - 9:20",
+    "9:20 - 10:00",
+    "10:00 - 10:40",
+    "11:00 - 11:40",
+    "11:40 - 12:20",
+    "12:20 - 1:00",
+    "1:00 - 1:40"
+];
+
+
+// JOINT MATHEMATICS AND ENGLISH LESSONS
+// Both arms receive the same lesson.
+
+const jointLessons = {
+    Monday: {
+        0: "MATHEMATICS",
+        1: "MATHEMATICS",
+        2: "ENGLISH LANGUAGE"
+    },
+
+    Tuesday: {
+        0: "ENGLISH LANGUAGE",
+        1: "ENGLISH LANGUAGE",
+        2: "MATHEMATICS"
+    },
+
+    Wednesday: {
+        3: "MATHEMATICS",
+        4: "ENGLISH LANGUAGE"
+    },
+
+    Thursday: {
+        3: "MATHEMATICS",
+        4: "ENGLISH LANGUAGE"
+    }
+};
+
+
+// GENERATE THE MASTER TABLE
+
+const tableBody = document.getElementById("tableBody");
+
+days.forEach((day, dayIndex) => {
+
+    const times = day === "Friday"
+        ? fridayTimes
+        : weekdayTimes;
+
+    // Arrival row
+
+    let arrivalRow = `
+        <tr class="break-row">
+            <td colspan="15">ARRIVAL: 7:30 - 7:45 AM</td>
+        </tr>
+    `;
+
+    tableBody.innerHTML += arrivalRow;
+
+
+    // Breakfast row
+
+    tableBody.innerHTML += `
+        <tr class="meal-row">
+            <td colspan="15">BREAKFAST: 7:45 - 8:00 AM</td>
+        </tr>
+    `;
+
+
+    // Eight periods
+
+    for (let p = 0; p < 8; p++) {
+
+        let row = `
+            <tr>
+                <td class="day-cell">${day}</td>
+                <td class="time-cell">${times[p]}</td>
+                <td>Period ${p + 1}</td>
+        `;
+
+        classes.forEach((schoolClass, classIndex) => {
+
+            // Check if the period is a joint lesson
+
+            const joint = jointLessons[day]?.[p];
+
+            // Generate both arms
+
+            for (let arm = 0; arm < 2; arm++) {
+
+                let subject;
+
+                if (joint) {
+
+                    subject = joint;
+
+                    row += `
+                        <td class="joint">
+                            ${subject}
+                        </td>
+                    `;
+
+                } else {
+
+                    // Other subjects are allocated separately
+                    // to the two arms.
+
+                    const subjectIndex =
+                        (dayIndex * 5 + p +
+                        classIndex + arm * 2) %
+                        schoolClass.subjects.length;
+
+                    subject = schoolClass.subjects[subjectIndex];
+
+                    row += `
+                        <td>${subject}</td>
+                    `;
+                }
+            }
+        });
+
+        row += `</tr>`;
+
+        tableBody.innerHTML += row;
+
+
+        // BREAK AFTER PERIOD 3
+
+        if (p === 2) {
+
+            const breakTime = day === "Friday"
+                ? "10:40 - 11:00 AM"
+                : "11:00 - 11:20 AM";
+
+            tableBody.innerHTML += `
+                <tr class="break-row">
+                    <td colspan="15">
+                        GENERAL BREAK: ${breakTime}
+                    </td>
+                </tr>
+            `;
+        }
+
+
+        // LUNCH AFTER PERIOD 5 (MONDAY - THURSDAY)
+
+        if (p === 4 && day !== "Friday") {
+
+            tableBody.innerHTML += `
+                <tr class="meal-row">
+                    <td colspan="15">
+                        GENERAL LUNCH: 1:20 - 2:00 PM
+                    </td>
+                </tr>
+            `;
+        }
+
+    }
+
+
+    // FRIDAY LUNCH AFTER PERIOD 8
+
+    if (day === "Friday") {
+
+        tableBody.innerHTML += `
+            <tr class="meal-row">
+                <td colspan="15">
+                    GENERAL LUNCH: 1:40 - 2:10 PM
+                </td>
+            </tr>
+        `;
+    }
+
+});
+
+</script>
+
+</body>
+</html>
